@@ -4,7 +4,16 @@ A simple, professional calculator that compares **leasing** an asset with **buyi
 
 **Live page:** https://jpgonza-ai.github.io/lease-vs-buy/
 
-It is a single `index.html` file: plain HTML, CSS and JavaScript, with no frameworks, no build step and no external libraries. It works in any browser, including on phones, and runs entirely on your device (nothing is sent anywhere).
+_Screenshot coming soon: add `screenshot.png` to the repo and replace this line with `![Lease vs. Buy Calculator](screenshot.png)`._
+
+It is a single `index.html` file: plain HTML, CSS and JavaScript, with no frameworks, no build step and no chart or JavaScript libraries. The only external resource is the Inter font from Google Fonts (the page falls back to system fonts without it). It works in any browser, including on phones, and all calculations run on your device (nothing you type is sent anywhere).
+
+## Design
+
+- **"Fintech" palette:** petrol blue (`#0b4f5c`) for the Lease option and accents, turquoise (`#14b8a6`) for the Buy option, on a light blue-grey background. A matching dark mode (dark petrol background) switches on automatically with your device setting.
+- **Readable in both modes (WCAG AA):** body and muted text, links and labels all meet 4.5:1 contrast. Turquoise is used for lines and fills; turquoise *text* uses a darker shade (`#0f766e`) because `#14b8a6` on white is only about 2.5:1.
+- **Typography:** Inter (400–700) with system-font fallback, and tabular numbers so money figures line up in columns.
+- **Header band:** petrol band with the title, a one-line subtitle, and links to the author's LinkedIn and GitHub (open in a new tab).
 
 ## How to use it
 
@@ -26,7 +35,23 @@ It is a single `index.html` file: plain HTML, CSS and JavaScript, with no framew
 | NPV of cost | All cash flows converted to today's money at your discount rate. Lower is better. Shown pre-tax and after tax. |
 | Implied rate | The interest rate built into the lease, comparable with a loan APR. Also shows the lease rate factor (monthly payment ÷ price). |
 | Verdict | Which option is cheaper, by how much in today's money, and why. Uses the after-tax NPV when a tax rate is entered, otherwise pre-tax. |
-| Year-by-year table | Net cash flows by year for both options, pre-tax and after tax. |
+| Monthly view | The monthly lease payment (before and after tax), the monthly loan payment (or "n/a, paid in cash"), and the annual equivalent of each (monthly × 12). The NPV cards also show "≈ X / month" for the lease and loan payments. |
+| Cumulative cost chart | Running total of after-tax cash paid by each option, month by month (see below). |
+| Year-by-year table | Net cash flows by year for both options, pre-tax and after tax, each with an **Avg. / mo** column. |
+
+### Cumulative cost over time
+
+A line chart (plain inline SVG, no chart library) placed right after the KPI cards:
+
+- **X axis:** months from signing (0) to the end of the term. **Y axis:** cumulative cost after tax (pre-tax if the tax rates are 0). Lease/Rent is the petrol line; Buy is the turquoise line.
+- **Labels:** each line's value at the end of the term is labeled; hovering or tapping shows the values for any month.
+- **Break-even:** if the lines cross during the term, the crossing is marked and labeled ("Break-even ≈ month X", found by linear interpolation between months). A cross in the final month is caused by counting the end-of-term value you keep, so it's explained in the caption instead of marked.
+- **Not discounted:** the chart shows raw cumulative cash, while the verdict uses NPV, so the two can rank options differently (especially for real estate, where the large end value arrives last).
+- **Always current:** it redraws whenever any input changes and on resize, and follows dark mode.
+
+### Average per month in the year-by-year table
+
+`Avg. / mo = that year's total ÷ the number of months in that year`. A final partial year is divided by its actual months (e.g. a 30-month term has years of 12, 12 and 6 months). The "Today" row (signing day) has no monthly average. The last year's average includes the end-of-term value and any loan payoff.
 
 ## Asset types
 
@@ -121,4 +146,4 @@ In the repository: **Settings → Pages → Build and deployment → Source: Dep
 
 ---
 
-Built with Claude Code · For educational purposes only, not financial advice.
+Built by [Juan Pablo Gonzalez](https://www.linkedin.com/in/jpablogov/) · [GitHub](https://github.com/jpgonza-ai) · Built with Claude Code · For educational purposes only, not financial advice.
