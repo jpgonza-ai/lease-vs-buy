@@ -5,41 +5,57 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lease vs. Buy Calculator</title>
 <meta name="description" content="Compare leasing and buying equipment, vehicles, technology or real estate in the United States or Mexico: monthly payments, total cash out, NPV before and after tax, and the lease's implied interest rate.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  /* ---------- Colors & base ---------- */
+  /* ---------- Colors & base: "fintech" petrol + turquoise ----------
+     --buy is the turquoise used for lines, borders and fills. Turquoise
+     TEXT uses --buy-ink, a darker shade that meets WCAG AA (4.5:1)
+     on white; #14b8a6 itself is only ~2.5:1. */
   :root {
-    --bg: #f4f6f9;
+    --bg: #f3f7f8;
     --card: #ffffff;
-    --text: #1b2533;
-    --muted: #5d6b7e;
-    --border: #dfe4ec;
-    --accent: #1f4e8c;
-    --accent-soft: #e8eff9;
-    --lease: #1f4e8c;
-    --buy: #0f7a5c;
-    --good-bg: #e7f5ef;
-    --good-text: #0b5e46;
-    --input-bg: #fbfcfe;
+    --text: #0f2a33;
+    --muted: #557079;
+    --border: #d6e3e6;
+    --accent: #0b4f5c;
+    --accent-soft: #e3f1f3;
+    --lease: #0b4f5c;
+    --buy: #14b8a6;
+    --buy-ink: #0f766e;
+    --good-bg: #e0f7f3;
+    --good-text: #0b6b5f;
+    --input-bg: #fbfdfd;
     --warn-bg: #fff6e0;
     --warn-text: #7a5300;
+    --band: #0b4f5c;
+    --band-text: #ffffff;
+    --band-sub: #cfe9ee;
+    --grid: #e6eef0;
     color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #10151d;
-      --card: #18202b;
-      --text: #e6ebf2;
-      --muted: #9aa7b8;
-      --border: #2a3545;
-      --accent: #7fb0f0;
-      --accent-soft: #1d2b40;
-      --lease: #7fb0f0;
-      --buy: #5fd0a8;
-      --good-bg: #133528;
-      --good-text: #8fe3c2;
-      --input-bg: #121921;
+      --bg: #0b1a1f;
+      --card: #11262d;
+      --text: #e4f0f2;
+      --muted: #9bb8bf;
+      --border: #23414a;
+      --accent: #5fb3c4;
+      --accent-soft: #16343d;
+      --lease: #5fb3c4;
+      --buy: #2dd4bf;
+      --buy-ink: #2dd4bf;
+      --good-bg: #0f3a35;
+      --good-text: #7ee8d6;
+      --input-bg: #0d2127;
       --warn-bg: #2e2612;
       --warn-text: #f1cf7a;
+      --band: #0e3a44;
+      --band-text: #ffffff;
+      --band-sub: #cfe9ee;
+      --grid: #1b343c;
     }
   }
   * { box-sizing: border-box; }
@@ -47,14 +63,40 @@
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     font-size: 15px;
     line-height: 1.5;
+    font-variant-numeric: tabular-nums; /* all figures line up, incl. money */
   }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 16px 40px; }
+  input, select, button { font-family: inherit; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 40px; }
 
-  header h1 { margin: 0 0 4px; font-size: 1.7rem; letter-spacing: -0.01em; }
-  header p { margin: 0 0 16px; color: var(--muted); max-width: 70ch; }
+  /* ---------- Header band ---------- */
+  .band { background: var(--band); color: var(--band-text); }
+  .band-inner {
+    max-width: 1180px; margin: 0 auto; padding: 22px 16px;
+    display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  }
+  .band h1 { margin: 0; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+  .band p { margin: 2px 0 0; color: var(--band-sub); font-size: 0.95rem; }
+  .band nav { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.85rem; font-weight: 500; }
+  .band nav a { color: var(--band-text); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.45); padding-bottom: 1px; }
+  .band nav a:hover, .band nav a:focus-visible { border-bottom-color: var(--band-text); }
+  .band nav a:focus-visible { outline: 2px solid var(--band-text); outline-offset: 3px; }
+
+  /* ---------- Chart ---------- */
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); margin: -4px 0 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; }
+  .chart-box { position: relative; width: 100%; }
+  .chart-box svg { display: block; width: 100%; touch-action: pan-y; }
+  .chart-box text { font-family: inherit; fill: var(--muted); font-size: 11px; }
+  .chart-tip {
+    position: absolute; pointer-events: none; background: var(--card); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 0.8rem;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.12); white-space: nowrap; display: none;
+  }
+  .chart-tip b { font-weight: 600; }
 
   /* ---------- Scenario bar: country + asset type ---------- */
   .scenario {
@@ -91,7 +133,7 @@
     letter-spacing: 0.05em; padding: 2px 8px; border-radius: 999px; margin-right: 6px; vertical-align: 1px;
   }
   .tag.lease { background: var(--accent-soft); color: var(--lease); }
-  .tag.buy { background: var(--good-bg); color: var(--buy); }
+  .tag.buy { background: var(--good-bg); color: var(--buy-ink); }
 
   /* ---------- Form fields ---------- */
   .field { margin-bottom: 12px; }
@@ -140,6 +182,7 @@
   .kpi .label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
   .kpi .value { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   .kpi .sub { font-size: 0.8rem; color: var(--muted); }
+  .kpi .permo { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-top: 2px; }
 
   .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -147,7 +190,12 @@
   th:first-child, td:first-child { text-align: left; white-space: normal; }
   thead th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
   th.lease { color: var(--lease); }
-  th.buy { color: var(--buy); }
+  th.buy { color: var(--buy-ink); }
+  table.years { font-size: 0.84rem; }
+  table.years th, table.years td { padding: 7px 5px; }
+  table.years thead th { font-size: 0.7rem; letter-spacing: 0.02em; white-space: normal; }
+  th.avg, td.avg { color: var(--muted); font-weight: 400; font-size: 0.85em; }
+  td.dim { color: var(--muted); }
   @media (max-width: 560px) { th, td { padding: 7px 6px; font-size: 0.85rem; } .card { padding: 14px; } }
   tr.total td { font-weight: 700; border-top: 2px solid var(--border); }
   tr.emph td { font-weight: 700; }
@@ -163,12 +211,20 @@
 </style>
 </head>
 <body>
-<div class="wrap">
-
-<header>
-  <h1>Lease vs. Buy Calculator</h1>
-  <p>Compare leasing an asset with buying it (with a loan or in cash), in the United States or Mexico. Pick a country and an asset type, adjust any number, and the results update instantly.</p>
+<header class="band">
+  <div class="band-inner">
+    <div>
+      <h1>Lease vs. Buy Calculator</h1>
+      <p>Compare leasing and buying in the US or Mexico, in today's money</p>
+    </div>
+    <nav aria-label="About">
+      <a href="https://www.linkedin.com/in/jpablogov/" target="_blank" rel="noopener noreferrer">Built by Juan Pablo Gonzalez</a>
+      <a href="https://github.com/jpgonza-ai" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
+  </div>
 </header>
+
+<div class="wrap">
 
 <form id="inputs" autocomplete="off" onsubmit="return false">
 
@@ -378,13 +434,29 @@
         <div class="label" id="kpiLeaseLabel">Lease NPV of cost</div>
         <div class="value" id="kpiLease">–</div>
         <div class="sub" id="kpiLeaseSub">&nbsp;</div>
+        <div class="permo" id="kpiLeaseMo">&nbsp;</div>
       </div>
       <div class="kpi">
         <div class="label">Buy NPV of cost</div>
         <div class="value" id="kpiBuy">–</div>
         <div class="sub" id="kpiBuySub">&nbsp;</div>
+        <div class="permo" id="kpiBuyMo">&nbsp;</div>
       </div>
     </div>
+
+    <section class="card">
+      <h2>Cumulative cost over time</h2>
+      <div class="legend" aria-hidden="true">
+        <span><i style="background:var(--lease)"></i><span id="legLease">Lease</span></span>
+        <span><i style="background:var(--buy)"></i>Buy</span>
+        <span id="legBreak" class="hidden"><i style="background:var(--text);width:8px;height:8px;border-radius:50%"></i>Break-even</span>
+      </div>
+      <div class="chart-box" id="chartBox">
+        <svg id="chart" role="img" aria-labelledby="chartDesc"></svg>
+        <div class="chart-tip" id="chartTip"></div>
+      </div>
+      <p class="note" id="chartDesc">&nbsp;</p>
+    </section>
 
     <section class="card">
       <h2>Side-by-side comparison</h2>
@@ -400,20 +472,12 @@
     <section class="card">
       <h2>Year-by-year cash flows</h2>
       <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Period</th>
-              <th class="lease" id="thYLease">Lease</th>
-              <th class="lease" id="thLeaseTax">Lease after tax</th>
-              <th class="buy">Buy</th>
-              <th class="buy" id="thBuyTax">Buy after tax</th>
-            </tr>
-          </thead>
+        <table class="years">
+          <thead id="yearHead"></thead>
           <tbody id="yearBody"></tbody>
         </table>
       </div>
-      <p class="note">Money you pay out is shown as a positive number. Amounts in (parentheses) are money coming back to you, such as the resale value or tax savings. "Today" is the signing date.</p>
+      <p class="note">Money you pay out is shown as a positive number. Amounts in (parentheses) are money coming back to you, such as the resale value or tax savings. "Today" is the signing date. "Avg. / mo" is that year's total ÷ the months in that year (a shorter final year is divided by its actual months), so the last year's average also includes the end-of-term value.</p>
     </section>
 
     <section class="card explain">
@@ -795,6 +859,41 @@ function byYear(flows) {
   return years;
 }
 
+/* Number of months in year y (y ≥ 1) of an n-month term. The final
+   year can be shorter: e.g. a 30-month term has years of 12, 12 and 6. */
+function monthsInYear(y, n) {
+  return Math.max(0, Math.min(12, n - 12 * (y - 1)));
+}
+
+/* Running total: cum[t] = flows[0] + … + flows[t]. */
+function cumulative(flows) {
+  let s = 0;
+  return flows.map((v) => (s += v));
+}
+
+/* Points where two cumulative-cost lines cross (break-even). Between
+   months t−1 and t the gap changes sign; the crossing month is found by
+   linear interpolation. `atEnd` marks a cross in the last month, which
+   is caused by the end-of-term value being counted, not by payments. */
+function crossings(a, b) {
+  const out = [];
+  for (let t = 1; t < a.length; t++) {
+    const d0 = a[t - 1] - b[t - 1], d1 = a[t] - b[t];
+    if (d0 !== 0 && (d1 === 0 || (d0 < 0) !== (d1 < 0))) {
+      const f = d0 / (d0 - d1);
+      out.push({ month: t - 1 + f, value: a[t - 1] + f * (a[t] - a[t - 1]), atEnd: t === a.length - 1 });
+    }
+  }
+  return out;
+}
+
+/* "Nice" axis step (1, 2, 2.5 or 5 × a power of ten). */
+function niceStep(raw) {
+  if (!(raw > 0)) return 1;
+  const e = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / e;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e;
+}
+
 /* =====================================================================
    PAGE / UI CODE (only runs in a browser)
    ===================================================================== */
@@ -840,8 +939,8 @@ if (typeof document !== "undefined") {
     $("optReturn").textContent = isRE ? "Move out (return the property)" : "Return the asset";
     $("optLoan").textContent = "Down payment + " + a.financing;
     $("loanAprLabel").textContent = a.financing.charAt(0).toUpperCase() + a.financing.slice(1) + " APR";
-    ["thLease", "thYLease"].forEach((id) => { $(id).textContent = leaseWord; });
-    $("thLeaseTax").textContent = leaseWord + " after tax";
+    $("thLease").textContent = leaseWord;
+    $("legLease").textContent = leaseWord;
     $("kpiLeaseLabel").textContent = leaseWord + " NPV of cost";
     $("kpiImpliedLabel").textContent = leaseWord + " implied rate";
     $("deprHelp").innerHTML = country === "MX"
@@ -929,14 +1028,28 @@ if (typeof document !== "undefined") {
     $("kpiLeaseSub").textContent = useTax ? "after tax · " + money(r.lease.npvPre) + " pre-tax" : "pre-tax";
     $("kpiBuy").textContent = money(B);
     $("kpiBuySub").textContent = useTax ? "after tax · " + money(r.buy.npvPre) + " pre-tax" : "pre-tax";
+    const leaseNoun = isRE ? "rent" : "lease payment";
+    $("kpiLeaseMo").textContent = "≈ " + fmt0.format(r.lease.monthly) + " / month " + leaseNoun;
+    $("kpiBuyMo").textContent = inp.buyMethod === "loan"
+      ? "≈ " + fmt0.format(r.buy.monthly) + " / month " + finName + " payment"
+      : "Paid in cash, no monthly payment";
 
     // ----- Summary table -----
     const winCls = (isLeaseCol, a, b) => (tie ? "" : (isLeaseCol ? a < b : b < a) ? ' class="win"' : "");
     const ivaTag = r.ivaCost ? " (incl. IVA)" : "";
+    const dash = '<span style="color:var(--muted)">—</span>';
+    const small = (t) => '<br><small style="color:var(--muted)">' + t + "</small>";
+    const isLoan = inp.buyMethod === "loan";
+    const leaseMoAfter = r.lease.monthly * (1 - r.taxRate / 100); // lease payments are fully deductible
+    const leaseLabel = isRE ? "Monthly rent" : "Monthly lease payment";
     const rows = [
-      ["Monthly payment",
-        fmt2.format(r.lease.monthly) + (r.ivaCost ? '<br><small style="color:var(--muted)">incl. IVA</small>' : ""),
-        inp.buyMethod === "cash" ? "None (cash)" : fmt2.format(r.buy.monthly) + (r.ivaCost ? '<br><small style="color:var(--muted)">+ IVA on interest</small>' : "")],
+      [leaseLabel, fmt2.format(r.lease.monthly) + (r.ivaCost ? small("incl. IVA") : ""), dash],
+      [leaseLabel + ", after tax", useTax ? fmt2.format(leaseMoAfter) : dash, dash],
+      ["Monthly " + finName + " payment", dash,
+        isLoan ? fmt2.format(r.buy.monthly) + (r.ivaCost ? small("+ IVA on interest") : "") : "n/a, paid in cash"],
+      ["Annual equivalent (monthly × 12)",
+        money(r.lease.monthly * 12) + (useTax ? small("after tax " + money(leaseMoAfter * 12)) : ""),
+        isLoan ? money(r.buy.monthly * 12) : "n/a, paid in cash"],
       ["Cash due at signing" + ivaTag, money(r.lease.upfront), money(r.buy.upfront)],
       ["Total cash out over " + r.n + " months", money(r.lease.cashOut), money(r.buy.cashOut) + (r.buy.payoff > 0.5 ? "*" : "")],
       ["Value you keep at the end", money(r.lease.keeps), money(r.buy.keeps)],
@@ -958,18 +1071,162 @@ if (typeof document !== "undefined") {
 
     // ----- Year-by-year table -----
     const ly = byYear(r.lease.pre), la = byYear(r.lease.after), by = byYear(r.buy.pre), ba = byYear(r.buy.after);
-    $("thLeaseTax").classList.toggle("hidden", !useTax);
-    $("thBuyTax").classList.toggle("hidden", !useTax);
-    let yh = "";
-    const taxCell = (v) => (useTax ? "<td>" + money(v) + "</td>" : "");
-    for (let y = 0; y < ly.length; y++) {
-      yh += "<tr><td>" + (y === 0 ? "Today" : "Year " + y) + "</td><td>" + money(ly[y] || 0) + "</td>" + taxCell(la[y] || 0) + "<td>" + money(by[y] || 0) + "</td>" + taxCell(ba[y] || 0) + "</tr>";
-    }
+    const lw = isRE ? "Rent" : "Lease";
+    const cols = [[lw, "lease", ly], [lw + " after tax", "lease", la], ["Buy", "buy", by], ["Buy after tax", "buy", ba]]
+      .filter((c, i) => useTax || i % 2 === 0);
+    $("yearHead").innerHTML = "<tr><th>Period</th>" + cols.map((c) =>
+      '<th class="' + c[1] + '">' + c[0] + '</th><th class="avg">Avg. / mo</th>').join("") + "</tr>";
     const sum = (a) => a.reduce((s, v) => s + (v || 0), 0);
-    yh += '<tr class="total"><td>Total (net)</td><td>' + money(sum(ly)) + "</td>" + taxCell(sum(la)) + "<td>" + money(sum(by)) + "</td>" + taxCell(sum(ba)) + "</tr>";
-    yh += '<tr class="emph"><td>NPV (today\'s money)</td><td>' + money(r.lease.npvPre) + "</td>" + taxCell(r.lease.npvAfter) + "<td>" + money(r.buy.npvPre) + "</td>" + taxCell(r.buy.npvAfter) + "</tr>";
+    let yh = "";
+    for (let y = 0; y < ly.length; y++) {
+      const months = y === 0 ? 0 : monthsInYear(y, r.n);
+      const label = y === 0 ? "Today" : "Year " + y + (months < 12 ? " (" + months + " mo)" : "");
+      yh += "<tr><td>" + label + "</td>" + cols.map((c) => {
+        const v = c[2][y] || 0;
+        return "<td>" + money(v) + '</td><td class="avg">' + (months ? money(v / months) : "—") + "</td>";
+      }).join("") + "</tr>";
+    }
+    yh += '<tr class="total"><td>Total (net)</td>' + cols.map((c) =>
+      "<td>" + money(sum(c[2])) + '</td><td class="avg">' + money(sum(c[2]) / r.n) + "</td>").join("") + "</tr>";
+    const npvs = [r.lease.npvPre, r.lease.npvAfter, r.buy.npvPre, r.buy.npvAfter].filter((v, i) => useTax || i % 2 === 0);
+    yh += '<tr class="emph"><td>NPV (today\'s money)</td>' + npvs.map((v) => "<td>" + money(v) + '</td><td class="avg"></td>').join("") + "</tr>";
     $("yearBody").innerHTML = yh;
+
+    // ----- Cumulative cost chart -----
+    chartState = {
+      lease: cumulative(useTax ? r.lease.after : r.lease.pre),
+      buy: cumulative(useTax ? r.buy.after : r.buy.pre),
+      n: r.n, useTax, leaseWord: lw, money,
+      compact: new Intl.NumberFormat("en-US", { style: "currency", currency: c.currency, notation: "compact", maximumFractionDigits: 1 }),
+      residual: inp.residual, fmt0
+    };
+    drawChart();
   }
+
+  /* ---------------------------------------------------------------
+     CUMULATIVE COST CHART — plain inline SVG, redrawn on every input
+     change and on resize. X = months, Y = cumulative cost (after tax
+     when a tax rate is set). Colors come from CSS tokens, so it follows
+     light / dark mode automatically.
+     --------------------------------------------------------------- */
+  let chartState = null;
+  const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+  // Measure label width in the page font (11px), so axis labels never get clipped
+  const measureCtx = document.createElement("canvas").getContext("2d");
+  function textWidth(t, weight) {
+    measureCtx.font = weight + " 11px " + getComputedStyle(document.body).fontFamily;
+    return measureCtx.measureText(t).width;
+  }
+
+  function drawChart() {
+    const st = chartState;
+    if (!st) return;
+    const svg = $("chart");
+    const W = Math.max(280, $("chartBox").clientWidth || 600);
+    const narrow = W < 520;
+    const H = narrow ? 240 : 300;
+    const all = st.lease.concat(st.buy, [0]);
+    const step = niceStep((Math.max(...all) - Math.min(...all)) / (narrow ? 4 : 5));
+    const yMin = Math.floor(Math.min(...all) / step) * step;
+    const yMax = Math.ceil(Math.max(...all) / step) * step || step;
+    // Left margin fits the widest Y label (e.g. "MX$12.5M"); right margin fits the end labels
+    let longest = 0;
+    for (let v = yMin; v <= yMax + step / 2; v += step) longest = Math.max(longest, textWidth(st.compact.format(v), 400));
+    const endW = Math.max(textWidth(st.compact.format(st.lease[st.n]), 600), textWidth(st.compact.format(st.buy[st.n]), 600));
+    const m = { l: Math.ceil(longest + 14), r: Math.ceil(endW + 16), t: 14, b: 34 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const x = (t) => m.l + (t / st.n) * pw;
+    const y = (v) => m.t + (1 - (v - yMin) / (yMax - yMin)) * ph;
+    let g = "";
+
+    // Horizontal gridlines + Y labels
+    for (let v = yMin; v <= yMax + step / 2; v += step) {
+      const yy = y(v).toFixed(1);
+      g += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + yy + '" y2="' + yy + '" style="stroke:' + (Math.abs(v) < step / 2 ? "var(--muted)" : "var(--grid)") + '" stroke-width="1"/>';
+      g += '<text x="' + (m.l - 8) + '" y="' + yy + '" text-anchor="end" dominant-baseline="middle">' + esc(st.compact.format(v)) + "</text>";
+    }
+    // X ticks (months)
+    const xStep = st.n <= 24 ? 6 : st.n <= 72 ? 12 : st.n <= 180 ? 24 : 60;
+    for (let t = 0; t <= st.n; t += xStep) {
+      g += '<text x="' + x(t).toFixed(1) + '" y="' + (H - m.b + 16) + '" text-anchor="middle">' + t + "</text>";
+    }
+    g += '<text x="' + (m.l + pw / 2) + '" y="' + (H - 4) + '" text-anchor="middle">Months</text>';
+
+    // Lines
+    const path = (arr) => arr.map((v, t) => (t ? "L" : "M") + x(t).toFixed(1) + " " + y(v).toFixed(1)).join(" ");
+    g += '<path d="' + path(st.lease) + '" fill="none" style="stroke:var(--lease)" stroke-width="2.5" stroke-linejoin="round"/>';
+    g += '<path d="' + path(st.buy) + '" fill="none" style="stroke:var(--buy)" stroke-width="2.5" stroke-linejoin="round"/>';
+
+    // End-of-term value labels (nudged apart if they would overlap)
+    const endL = st.lease[st.n], endB = st.buy[st.n];
+    let yl = y(endL), yb = y(endB);
+    if (Math.abs(yl - yb) < 15) { const mid = (yl + yb) / 2, s = yl <= yb ? -1 : 1; yl = mid + s * 7.5; yb = mid - s * 7.5; }
+    g += '<circle cx="' + x(st.n) + '" cy="' + y(endL) + '" r="3.5" style="fill:var(--lease)"/>';
+    g += '<circle cx="' + x(st.n) + '" cy="' + y(endB) + '" r="3.5" style="fill:var(--buy)"/>';
+    g += '<text x="' + (x(st.n) + 8) + '" y="' + yl + '" dominant-baseline="middle" style="fill:var(--lease);font-weight:600">' + esc(st.compact.format(endL)) + "</text>";
+    g += '<text x="' + (x(st.n) + 8) + '" y="' + yb + '" dominant-baseline="middle" style="fill:var(--buy-ink);font-weight:600">' + esc(st.compact.format(endB)) + "</text>";
+
+    // Break-even markers
+    const cross = crossings(st.lease, st.buy);
+    cross.filter((c) => !c.atEnd).forEach((c, i) => {
+      const cx = x(c.month), cy = y(c.value);
+      g += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="5.5" style="fill:var(--card);stroke:var(--text)" stroke-width="2"/>';
+      if (i === 0) {
+        const anchor = cx > m.l + pw * 0.75 ? "end" : cx < m.l + pw * 0.25 ? "start" : "middle";
+        g += '<text x="' + cx.toFixed(1) + '" y="' + Math.max(m.t + 10, cy - 12).toFixed(1) + '" text-anchor="' + anchor + '" style="fill:var(--text);font-weight:600">Break-even ≈ month ' + Math.round(c.month) + "</text>";
+      }
+    });
+    $("legBreak").classList.toggle("hidden", !cross.some((c) => !c.atEnd));
+
+    // Hover guide (moved by the pointer handler) + hit area
+    g += '<line id="chartGuide" y1="' + m.t + '" y2="' + (m.t + ph) + '" style="stroke:var(--muted);display:none" stroke-dasharray="3 3"/>';
+    g += '<rect id="chartHit" x="' + m.l + '" y="' + m.t + '" width="' + pw + '" height="' + ph + '" fill="transparent"/>';
+
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("height", H);
+    svg.innerHTML = g;
+    st.geo = { m, pw, x, y };
+
+    // Text summary (also the chart's accessible description)
+    const kind = st.useTax ? "after-tax" : "pre-tax";
+    let desc = "Running total of " + kind + " cash paid (not discounted; the verdict above uses NPV). The " + st.leaseWord.toLowerCase() + " ends the term at " + st.money(endL) + " and buying at " + st.money(endB) + ". ";
+    const mid = cross.filter((c) => !c.atEnd), end = cross.find((c) => c.atEnd);
+    if (mid.length) desc += "The lines cross at about month " + mid.map((c) => Math.round(c.month)).join(" and month ") + ". ";
+    if (end) desc += "They cross in the final month, when the " + st.money(st.residual) + " end-of-term value you keep by buying is counted.";
+    if (!cross.length) desc += "The lines don't cross: " + (endL < endB ? st.leaseWord.toLowerCase() : "buying") + " stays cheaper in cumulative cash for the whole term.";
+    $("chartDesc").textContent = desc;
+  }
+
+  function showTip(evt) {
+    const st = chartState;
+    if (!st || !st.geo) return;
+    const box = $("chartBox").getBoundingClientRect();
+    const svgRect = $("chart").getBoundingClientRect();
+    const px = (evt.clientX - svgRect.left) * (parseFloat($("chart").getAttribute("viewBox").split(" ")[2]) / svgRect.width);
+    const t = Math.max(0, Math.min(st.n, Math.round(((px - st.geo.m.l) / st.geo.pw) * st.n)));
+    const gx = st.geo.x(t);
+    const guide = $("chartGuide");
+    guide.setAttribute("x1", gx); guide.setAttribute("x2", gx); guide.style.display = "";
+    const tip = $("chartTip");
+    tip.innerHTML = "<b>" + (t === 0 ? "Signing day" : "Month " + t) + "</b><br>" +
+      '<span style="color:var(--lease)">●</span> ' + esc(st.leaseWord) + ": " + esc(st.money(st.lease[t])) + "<br>" +
+      '<span style="color:var(--buy)">●</span> Buy: ' + esc(st.money(st.buy[t]));
+    tip.style.display = "block";
+    const left = (gx / (parseFloat($("chart").getAttribute("viewBox").split(" ")[2]))) * svgRect.width + (svgRect.left - box.left);
+    const w = tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(box.width - w, left - w / 2)) + "px";
+    tip.style.top = "4px";
+  }
+  function hideTip() {
+    $("chartTip").style.display = "none";
+    const g = $("chartGuide"); if (g) g.style.display = "none";
+  }
+  $("chartBox").addEventListener("pointermove", showTip);
+  $("chartBox").addEventListener("pointerdown", showTip);
+  $("chartBox").addEventListener("pointerleave", hideTip);
+  let resizeTimer;
+  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(drawChart, 100); });
 
   // US: editing the useful life updates the straight-line rate (100 / life)
   $("life").addEventListener("input", () => {
