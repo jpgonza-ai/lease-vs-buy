@@ -4,7 +4,7 @@ A simple, professional calculator that compares **leasing** an asset with **buyi
 
 **Live page:** https://jpgonza-ai.github.io/lease-vs-buy/
 
-_Screenshot coming soon: add `screenshot.png` to the repo and replace this line with `![Lease vs. Buy Calculator](screenshot.png)`._
+![Lease vs. Buy Calculator: US equipment example with the verdict, KPI cards and cumulative cost chart](screenshot.png)
 
 It is a single `index.html` file: plain HTML, CSS and JavaScript, with no frameworks, no build step and no chart or JavaScript libraries. The only external resource is the Inter font from Google Fonts (the page falls back to system fonts without it). It works in any browser, including on phones, and all calculations run on your device (nothing you type is sent anywhere).
 
