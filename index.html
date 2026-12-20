@@ -185,7 +185,8 @@
     background: var(--good-bg); color: var(--good-text);
   }
   .calc-tag svg { width: 11px; height: 11px; }
-  .input-wrap input.locked { padding-right: 36px; }
+  .input-wrap input.locked { padding-right: 36px; -moz-appearance: textfield; appearance: textfield; }
+  input.locked::-webkit-inner-spin-button, input.locked::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
   button.reset {
     font: inherit; font-size: 0.88rem; background: transparent; color: var(--accent);
@@ -1041,13 +1042,15 @@ if (typeof document !== "undefined") {
     pmtField.setAttribute("aria-describedby", estimate ? "leaseRateHelp" : "");
     let negativePmt = false;
     if (estimate) {
-      let pmt = estimateLeasePayment(inp);           // exact value feeds every result
+      let pmt = estimateLeasePayment(inp);
       if (!isFinite(pmt)) pmt = 0;
       if (pmt < 0) { negativePmt = true; pmt = 0; }
-      inp.leasePmt = pmt;
-      pmtField.value = pmt.toFixed(2);               // shown (and kept for Quote mode) to the cent
+      pmt = Math.round(pmt);                         // whole currency units, no cents
+      inp.leasePmt = pmt;                            // results use exactly what the field shows
+      pmtField.value = String(pmt);                  // kept as the quote when switching back
     }
     $("leaseRateWarn").classList.toggle("hidden", !negativePmt);
+    fitLockedField();
 
     const r = calculate(inp);
     if (inp.country === "US") {
@@ -1302,8 +1305,35 @@ if (typeof document !== "undefined") {
   $("chartBox").addEventListener("pointermove", showTip);
   $("chartBox").addEventListener("pointerdown", showTip);
   $("chartBox").addEventListener("pointerleave", hideTip);
+  /* The locked (calculated) payment must always show the full number:
+     if it doesn't fit the box at the normal size, shrink the font just
+     enough (down to 9px). Quote mode keeps the normal size. */
+  function fitLockedField() {
+    const f = $("leasePmt");
+    f.style.fontSize = "";
+    if (!f.classList.contains("locked") || !f.offsetWidth) return;
+    const cs = getComputedStyle(f);
+    // Text room = outer width − borders − paddings (clientWidth isn't reliable on inputs)
+    const room = f.getBoundingClientRect().width - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth)
+      - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
+    // Measure with a hidden span using the field's exact font (incl. tabular digits)
+    const probe = document.createElement("span");
+    probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre;left:-9999px;top:0";
+    ["fontFamily", "fontWeight", "fontVariantNumeric", "letterSpacing"].forEach((k) => { probe.style[k] = cs[k]; });
+    probe.textContent = f.value;
+    document.body.appendChild(probe);
+    let size = parseFloat(cs.fontSize);
+    probe.style.fontSize = size + "px";
+    while (probe.getBoundingClientRect().width > room && size > 9) {
+      size -= 0.5;
+      probe.style.fontSize = size + "px";
+    }
+    probe.remove();
+    if (size !== parseFloat(cs.fontSize)) f.style.fontSize = size + "px";
+  }
+
   let resizeTimer;
-  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(drawChart, 100); });
+  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { drawChart(); fitLockedField(); }, 100); });
 
   // US: editing the useful life updates the straight-line rate (100 / life)
   $("life").addEventListener("input", () => {
