@@ -21,10 +21,12 @@ It is a single `index.html` file: plain HTML, CSS and JavaScript, with no framew
 2. Choose a **country** (United States / Mexico) and an **asset type** (Equipment / Vehicle / Technology / Real estate). Each choice loads a set of editable example values.
 3. Adjust the inputs on the left:
    - **Asset:** price, useful life, depreciation rate, and expected resale value at the end of the lease term. For real estate, enter the land value % and annual appreciation % instead.
-   - **Option A, Lease (or Rent for real estate):** term (months), monthly payment, upfront payment, payment timing (advance or arrears), and the end-of-term option (return, or buy out for a set amount).
+   - **Option A, Lease (or Rent for real estate):** term (months), monthly payment, upfront payment, payment timing (advance or arrears), and the end-of-term option (return, or buy out for a set amount). Pick one of two modes at the top of the card:
+     - **I have a quote** (default): type the monthly payment from your lessor's quote. The page calculates the lease's **implied rate**.
+     - **Estimate the payment**: no quote yet? Enter a **lease rate (annual %)** and the page calculates the monthly payment from that rate, the price (before IVA in Mexico), the upfront payment, the term, the payment timing and the value at the end of the term (the buyout amount if you buy it out, otherwise the expected resale value; for real estate, the appreciated value). The payment field is locked and updates live, and the rate card shows the rate you entered, marked "(entered)". Every result (NPV, verdict, monthly view, chart, tables, taxes) uses the calculated payment exactly as if you had typed it. Switching back to **I have a quote** keeps the last calculated payment so you can adjust it. The lease rate starts at the example's loan APR plus a spread (see [Asset types](#asset-types)).
    - **Option B, Buy:** down payment %, loan APR and term for the typical financing (equipment loan, auto loan, technology loan or mortgage), or pay cash.
    - **Assumptions:** discount rate (cost of capital) and the country's tax settings.
-4. Results update instantly. **Reset to example values** reloads the defaults for the current country and asset.
+4. Results update instantly. **Reset to example values** reloads the defaults for the current country and asset and returns the lease to **I have a quote**. Changing the country or asset type loads new example values but keeps the lease mode you chose.
 
 ## What it calculates
 
@@ -70,7 +72,7 @@ Each asset type loads its own example price, useful life, depreciation rate, res
 - **Land is not depreciated.** The *land value %* is excluded from the depreciable basis; only the building is depreciated.
 - **The value can grow.** The end-of-term value is `price × (1 + appreciation)^(months / 12)`, and that is what you keep if you buy.
 
-The example lease payments are set so the lease's implied rate is slightly above the example loan APR (+0.3 to +1.0 points). That's a realistic starting point, not a quote.
+The example lease payments are built from the example loan APR plus a spread: lease rate = loan APR + 0.6 points (equipment), + 0.3 (vehicle), + 0.8 (technology) or + 1.0 (real estate), then rounded to a whole payment. So the example's implied rate sits just above the loan APR. The same rate is the default in **Estimate the payment** mode. It's a realistic starting point, not a quote.
 
 ## Countries
 
@@ -119,6 +121,14 @@ Each month: interest = balance × r, principal = PMT − interest.
 NPV = Σ CF_t / (1 + d)^t     for t = 0 … n months
 ```
 
+**Estimated lease payment** (Estimate the payment mode). The implied-rate equation below, solved for the payment instead of the rate, with `i = lease rate / 12` and `v = 1 / (1 + i)`:
+
+```
+Payment = (Price − Upfront − EndValue × v^n) / Σ v^t      t = 0 … n−1 (in advance) or 1 … n (in arrears)
+```
+
+Feeding this payment back in as a quote gives an implied rate equal to the entered lease rate.
+
 **Implied lease rate.** The monthly rate `i` that makes the lessor's cash flows break even (IVA excluded):
 
 ```
@@ -139,6 +149,14 @@ Price = Upfront + Σ Rent_t / (1 + i)^t + EndValue / (1 + i)^n
 - **Taxes:** lease/rent payments and upfront fees are deductible when paid (treated as a true/operating lease). When buying, loan interest and depreciation are deductible. Tax effects are applied in the same month as the cash flow, and it's assumed the company has enough taxable income to use them. Set the tax rates to 0 to ignore taxes.
 - **Discount rate:** the same rate is used for the pre-tax and after-tax views. For a textbook after-tax analysis, you can enter your after-tax cost of debt.
 - **Not modeled:** maintenance, insurance, property taxes, sales tax (US), closing costs, security deposits, refundable deposits, and accounting treatment (ASC 842 / IFRS 16).
+
+## Tests
+
+`tests/calculator.test.js` checks the math in `index.html` against textbook values and against itself: amortization, NPV, implied rate, taxes, IVA, real estate, the monthly view and chart helpers, and the Estimate mode. Every country × asset × payment timing × end option is checked to confirm that the estimated payment gives back the entered lease rate. Run it with Node.js (no install needed):
+
+```
+node tests/calculator.test.js
+```
 
 ## Publishing with GitHub Pages
 

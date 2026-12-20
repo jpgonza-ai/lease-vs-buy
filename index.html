@@ -164,6 +164,29 @@
   }
   .hidden { display: none !important; }
 
+  /* ---------- Lease mode: segmented control (native radios, styled) ---------- */
+  .seg { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; }
+  .seg legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .seg .opts { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: var(--accent-soft); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px; }
+  .seg input { position: absolute; top: 0; left: 0; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .seg label {
+    text-align: center; padding: 7px 8px; border-radius: 7px; cursor: pointer;
+    font-size: 0.86rem; font-weight: 600; color: var(--accent); line-height: 1.3;
+  }
+  .seg input:checked + label { background: var(--accent); color: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
+  .seg input:focus-visible + label { outline: 2px solid var(--buy); outline-offset: 2px; }
+
+  /* Calculated (read-only) payment field */
+  input.locked { background: var(--grid); color: var(--text); cursor: not-allowed; border-style: dashed; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .calc-tag {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%); pointer-events: none;
+    display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 999px;
+    background: var(--good-bg); color: var(--good-text);
+  }
+  .calc-tag svg { width: 11px; height: 11px; }
+  .input-wrap input.locked { padding-right: 36px; }
+
   button.reset {
     font: inherit; font-size: 0.88rem; background: transparent; color: var(--accent);
     border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; cursor: pointer;
@@ -305,14 +328,27 @@
 
     <section class="card">
       <h2><span class="tag lease">Option A</span><span id="leaseTitle">Lease</span></h2>
+      <fieldset class="seg">
+        <legend>How do you want to enter the lease payment?</legend>
+        <div class="opts">
+          <input type="radio" name="leaseMode" id="modeQuote" value="quote" checked><label for="modeQuote">I have a quote</label>
+          <input type="radio" name="leaseMode" id="modeEstimate" value="estimate"><label for="modeEstimate">Estimate the payment</label>
+        </div>
+      </fieldset>
+      <div class="field hidden" id="leaseRateField">
+        <label for="leaseRate">Lease rate (annual %)</label>
+        <div class="input-wrap has-post"><input type="number" id="leaseRate" min="0" step="0.1" aria-describedby="leaseRateHelp"><span class="unit post">% / yr</span></div>
+        <span class="help" id="leaseRateHelp">The annual rate the lessor charges. The payment is calculated from this rate, the price, the upfront payment, the term, the payment timing and the value at the end of the term.</span>
+        <span class="help hidden" id="leaseRateWarn" style="color:var(--warn-text)">At this rate the end-of-term value already covers the price, so the payment is shown as 0.</span>
+      </div>
       <div class="row2">
         <div class="field">
           <label for="leaseTerm">Term</label>
           <div class="input-wrap has-post"><input type="number" id="leaseTerm" min="1" step="1"><span class="unit post">months</span></div>
         </div>
         <div class="field">
-          <label for="leasePmt" id="leasePmtLabel">Monthly payment</label>
-          <div class="input-wrap has-pre"><span class="unit pre cur">$</span><input type="number" id="leasePmt" min="0" step="10"></div>
+          <label for="leasePmt"><span id="leasePmtLabel">Monthly payment</span><span class="sr-only" id="calcSr"></span></label>
+          <div class="input-wrap has-pre"><span class="unit pre cur">$</span><input type="number" id="leasePmt" min="0" step="10"><span class="calc-tag hidden" id="calcTag" aria-hidden="true" title="Calculated"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M4 7V5a4 4 0 0 1 8 0v2h1a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h1zm2 0h4V5a2 2 0 0 0-4 0v2z"/></svg></span></div>
         </div>
       </div>
       <div class="field">
@@ -593,6 +629,21 @@ function paymentForRate(price, upfront, endValue, months, annualPct, advance) {
   return (price - upfront - endValue * Math.pow(v, months)) / annuity;
 }
 
+/* "Estimate the payment" mode: the monthly lease payment implied by an
+   annual lease rate (inp.leaseRate, %). Uses the same equation as the
+   implied rate, solved for the payment instead of the rate:
+     price = asset price (before IVA), upfront = lease upfront payment,
+     endValue = buyout amount if buying out, otherwise the expected
+                value at the end of the term (inp.residual; for real
+                estate the caller passes the appreciated value),
+     months = lease term, advance = payments at the start of each month.
+   Feeding this payment back in gives an implied rate equal to leaseRate. */
+function estimateLeasePayment(inp) {
+  const months = Math.max(1, Math.round(inp.leaseTerm));
+  const endValue = inp.leaseEnd === "buyout" ? inp.buyoutAmt : inp.residual;
+  return paymentForRate(inp.price, inp.leaseUpfront, endValue, months, inp.leaseRate, inp.leaseTiming === "advance");
+}
+
 /* Build the full set of example inputs for a country + asset type. */
 function buildDefaults(country, asset) {
   const c = COUNTRIES[country], a = ASSETS[asset], ca = a[country];
@@ -603,7 +654,8 @@ function buildDefaults(country, asset) {
     ? appreciatedValue(ca.price, ca.appreciation, a.leaseTerm)
     : Math.round(ca.price * a.residualPct / 100 / bigRound) * bigRound;
   const upfront = Math.round(ca.price * a.upfrontPct / 100 / roundTo) * roundTo;
-  const pmt = paymentForRate(ca.price, upfront, residual, a.leaseTerm, ca.apr + a.leaseSpread, true);
+  const leaseRate = +(ca.apr + a.leaseSpread).toFixed(2); // example lease rate = loan APR + spread
+  const pmt = paymentForRate(ca.price, upfront, residual, a.leaseTerm, leaseRate, true);
   return {
     country, asset,
     price: ca.price, life: ca.life, deprRate: ca.deprRate,
@@ -612,6 +664,7 @@ function buildDefaults(country, asset) {
     appreciation: isRE ? ca.appreciation : 0,
     leaseTerm: a.leaseTerm,
     leasePmt: Math.round(pmt / roundTo) * roundTo,
+    leaseRate,
     leaseUpfront: upfront,
     leaseTiming: "advance",
     leaseEnd: "return",
@@ -900,7 +953,7 @@ function niceStep(raw) {
 if (typeof document !== "undefined") {
   const $ = (id) => document.getElementById(id);
 
-  const numIds = ["price","life","deprRate","residual","landPct","appreciation","leaseTerm","leasePmt","leaseUpfront","buyoutAmt","downPct","loanApr","loanTerm","discRate","fedTax","stateTax","isrTax","ivaRate"];
+  const numIds = ["price","life","deprRate","residual","landPct","appreciation","leaseTerm","leasePmt","leaseRate","leaseUpfront","buyoutAmt","downPct","loanApr","loanTerm","discRate","fedTax","stateTax","isrTax","ivaRate"];
   const selIds = ["leaseTiming","leaseEnd","buyMethod"];
 
   function readInputs() {
@@ -908,6 +961,7 @@ if (typeof document !== "undefined") {
     numIds.forEach((id) => { const v = parseFloat($(id).value); inp[id] = isFinite(v) ? v : 0; });
     selIds.forEach((id) => { inp[id] = $(id).value; });
     inp.ivaCreditable = $("ivaCreditable").checked;
+    inp.leaseMode = $("modeEstimate").checked ? "estimate" : "quote";
     return inp;
   }
 
@@ -976,6 +1030,25 @@ if (typeof document !== "undefined") {
       inp.landPct = 0;
     }
 
+    // ----- Lease mode: "I have a quote" vs "Estimate the payment" -----
+    const estimate = inp.leaseMode === "estimate";
+    const pmtField = $("leasePmt");
+    $("leaseRateField").classList.toggle("hidden", !estimate);
+    $("calcTag").classList.toggle("hidden", !estimate);
+    $("calcSr").textContent = estimate ? " (calculated from the lease rate)" : ""; // screen readers
+    pmtField.readOnly = estimate;
+    pmtField.classList.toggle("locked", estimate);
+    pmtField.setAttribute("aria-describedby", estimate ? "leaseRateHelp" : "");
+    let negativePmt = false;
+    if (estimate) {
+      let pmt = estimateLeasePayment(inp);           // exact value feeds every result
+      if (!isFinite(pmt)) pmt = 0;
+      if (pmt < 0) { negativePmt = true; pmt = 0; }
+      inp.leasePmt = pmt;
+      pmtField.value = pmt.toFixed(2);               // shown (and kept for Quote mode) to the cent
+    }
+    $("leaseRateWarn").classList.toggle("hidden", !negativePmt);
+
     const r = calculate(inp);
     if (inp.country === "US") {
       $("combinedTax").textContent = "Combined tax rate used: " + r.taxRate.toFixed(2) + "%";
@@ -993,7 +1066,9 @@ if (typeof document !== "undefined") {
     const finName = ASSETS[inp.asset].financing;
     const benchName = inp.buyMethod === "loan" ? "your " + finName + " APR" : "your cost of capital";
     const bench = inp.buyMethod === "loan" ? inp.loanApr : inp.discRate;
-    const ir = r.impliedRate;
+    const entered = estimate && !negativePmt;      // estimate mode: show the entered rate
+    const ir = entered ? inp.leaseRate : r.impliedRate;
+    const rateWord = entered ? "lease rate you entered" : "implied rate";
     const rateCheaper = ir < bench;
     const thing = isRE ? "the property" : "the asset";
     let headline, why;
@@ -1004,15 +1079,15 @@ if (typeof document !== "undefined") {
       headline = leaseWord + " is cheaper by " + fmt0.format(diff) + " " + today + ".";
       why = isFinite(ir)
         ? (rateCheaper
-            ? "The implied rate (" + pct(ir) + ") is below " + benchName + " (" + pct(bench) + "), so the " + (isRE ? "landlord" : "lessor") + " is financing " + thing + " more cheaply than you could."
-            : "Even though the implied rate (" + pct(ir) + ") is above " + benchName + " (" + pct(bench) + "), " + leaseWord.toLowerCase() + " wins once timing, taxes and the end-of-term value are counted.")
+            ? "The " + rateWord + " (" + pct(ir) + ") is below " + benchName + " (" + pct(bench) + "), so the " + (isRE ? "landlord" : "lessor") + " is financing " + thing + " more cheaply than you could."
+            : "Even though the " + rateWord + " (" + pct(ir) + ") is above " + benchName + " (" + pct(bench) + "), " + leaseWord.toLowerCase() + " wins once timing, taxes and the end-of-term value are counted.")
         : "The payments cost less in present-value terms than owning.";
     } else {
       headline = "Buying is cheaper by " + fmt0.format(diff) + " " + today + ".";
       why = isFinite(ir)
         ? (!rateCheaper
-            ? "The implied rate (" + pct(ir) + ") is above " + benchName + " (" + pct(bench) + "), so you'd pay more for the " + (isRE ? "landlord's" : "lessor's") + " money than for your own financing."
-            : "Although the implied rate (" + pct(ir) + ") is below " + benchName + " (" + pct(bench) + "), owning wins once taxes and the " + fmt0.format(inp.residual) + " value you keep are counted.")
+            ? "The " + rateWord + " (" + pct(ir) + ") is above " + benchName + " (" + pct(bench) + "), so you'd pay more for the " + (isRE ? "landlord's" : "lessor's") + " money than for your own financing."
+            : "Although the " + rateWord + " (" + pct(ir) + ") is below " + benchName + " (" + pct(bench) + "), owning wins once taxes and the " + fmt0.format(inp.residual) + " value you keep are counted.")
         : "Owning costs less in present-value terms, including the value you keep.";
     }
     $("verdictHeadline").textContent = headline;
@@ -1022,6 +1097,8 @@ if (typeof document !== "undefined") {
     $("verdictCard").style.borderLeftColor = tie ? "var(--muted)" : leaseWins ? "var(--lease)" : "var(--buy)";
 
     // ----- KPI tiles -----
+    const lw0 = isRE ? "Rent" : "Lease";
+    $("kpiImpliedLabel").textContent = entered ? lw0 + " rate (entered)" : lw0 + " implied rate";
     $("kpiImplied").textContent = pct(ir);
     $("kpiImpliedSub").textContent = "vs. " + benchName.replace("your ", "") + " " + pct(bench) + " · rate factor " + (isFinite(r.rateFactor) ? r.rateFactor.toFixed(4) : "n/a");
     $("kpiLease").textContent = money(L);
@@ -1063,7 +1140,7 @@ if (typeof document !== "undefined") {
     } else {
       html += '<tr><td>NPV of cost, after tax</td><td colspan="2" style="text-align:center;color:var(--muted)">Enter a tax rate to see this</td></tr>';
     }
-    html += "<tr><td>Implied rate</td><td>" + pct(ir) + '</td><td style="color:var(--muted)">' + (inp.buyMethod === "loan" ? "APR " + pct(inp.loanApr) : "Paid in cash") + "</td></tr>";
+    html += "<tr><td>" + (entered ? lw0 + " rate (entered)" : "Implied rate") + "</td><td>" + pct(ir) + '</td><td style="color:var(--muted)">' + (inp.buyMethod === "loan" ? "APR " + pct(inp.loanApr) : "Paid in cash") + "</td></tr>";
     if (r.buy.payoff > 0.5) {
       html += '<tr><td colspan="3" style="color:var(--muted);font-size:0.8rem;white-space:normal">* Includes paying off the remaining ' + finName + " balance of " + money(r.buy.payoff) + " at month " + r.n + ".</td></tr>";
     }
@@ -1237,7 +1314,7 @@ if (typeof document !== "undefined") {
   $("asset").addEventListener("change", loadDefaults);
   $("inputs").addEventListener("input", (e) => { if (e.target.id !== "country" && e.target.id !== "asset") render(); });
   $("inputs").addEventListener("change", (e) => { if (e.target.id !== "country" && e.target.id !== "asset") render(); });
-  $("resetBtn").addEventListener("click", loadDefaults);
+  $("resetBtn").addEventListener("click", () => { $("modeQuote").checked = true; loadDefaults(); });
   loadDefaults();
 }
 </script>
