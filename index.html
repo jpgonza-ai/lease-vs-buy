@@ -260,6 +260,14 @@
   .glossary dt:focus { outline: none; }
   .glossary dd a { color: var(--accent); }
 
+  .rate-guide { margin-top: 6px; font-size: 0.8rem; color: var(--text); }
+  .rate-guide summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  .rate-guide summary:focus-visible { outline: 2px solid var(--buy); outline-offset: 2px; border-radius: 4px; }
+  .rate-guide ul { margin: 6px 0 0; padding-left: 18px; }
+  .rate-guide li { margin-bottom: 4px; }
+  .rate-guide .guide-ex { display: block; color: var(--muted); margin-top: 2px; }
+  .rate-guide p { margin: 6px 0 0; color: var(--muted); }
+  .rate-guide a { color: var(--accent); }
   footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 24px; }
 </style>
 </head>
@@ -440,7 +448,21 @@
       <div class="field">
         <div class="lrow"><label for="discRate">Discount rate / cost of capital</label><button type="button" class="help-btn" data-term="discount-rate" aria-label="What is Discount rate / cost of capital?" aria-expanded="false" aria-controls="helpPop">?</button></div>
         <div class="input-wrap has-post"><input type="number" id="discRate" min="0" step="0.1"><span class="unit post">% / yr</span></div>
-        <span class="help">The return your company expects on its money. Used to turn future payments into today's dollars.</span>
+        <span class="help">The return your company expects on its money. Used to turn future payments into today's money.</span>
+        <details class="rate-guide" id="rateGuide">
+          <summary>What should I enter?</summary>
+          <ul>
+            <li><strong>You know your company's cost of capital (<a href="#g-wacc">WACC</a>):</strong> use it. Your CFO or finance team will have it. Use the after-tax figure, because this page compares after-tax costs.</li>
+            <li><strong>You don't know it and would borrow:</strong> start from your after-tax cost of debt, which is the loan APR × (1 − tax rate). Treat it as a floor, since the return a company expects from its projects is usually higher.
+              <span class="guide-ex" id="guideExUS">US example: 8.5% APR and 21% tax gives about 7%.</span>
+              <span class="guide-ex hidden" id="guideExMX">Mexico example: 13% loan rate and 30% ISR gives about 9%.</span></li>
+            <li><strong>You would pay cash:</strong> use what that money would earn, after tax, in your best alternative with similar risk.</li>
+            <li><strong>Then test it:</strong> try a lower and a higher rate. If the same option wins both times, the decision is solid. If the winner changes, refine this number before deciding.</li>
+          </ul>
+          <p>If you set the tax rates to 0, the page compares pre-tax costs, so use a pre-tax rate instead.</p>
+          <p>The rate must be in the same currency as the payments: a peso rate for Mexico, a dollar rate for the US.</p>
+          <p>The value loaded here is only an example, not a market rate.</p>
+        </details>
       </div>
 
       <!-- United States taxes -->
@@ -568,7 +590,7 @@
         <dt id="g-depreciation-rate" tabindex="-1">Depreciation rate</dt>
         <dd>The yearly percentage of the cost deducted for tax, straight-line, when you buy. The page deducts rate ÷ 12 each month on the price minus land (plus non-creditable IVA) and stops once the cost is fully deducted. US examples follow IRS recovery periods, simplified (no MACRS or bonus depreciation); in Mexico the maximum rate depends on the asset type under LISR Arts. 34–35, so confirm yours.</dd>
         <dt id="g-discount-rate" tabindex="-1">Discount rate / cost of capital</dt>
-        <dd>Every future cash flow is divided by (1 + rate) for each year until it is paid; the page converts the annual rate to an equivalent monthly rate, (1 + rate)<sup>1/12</sup> − 1. A higher rate makes later payments count less, which favors options that push costs later, such as leasing. When you pay cash, the verdict also compares the lease's rate with this one.</dd>
+        <dd>Every future cash flow is divided by (1 + rate) for each year until it is paid; the page converts the annual rate to an equivalent monthly rate, (1 + rate)<sup>1/12</sup> − 1. A higher rate makes later payments count less, which favors options that push costs later, such as leasing. When you pay cash, the verdict also compares the lease's rate with this one. Use your company's after-tax <a href="#g-wacc">WACC</a> if you know it; if not and you would borrow, start from the after-tax cost of debt, loan APR × (1 − tax rate), as a floor, or, if you would pay cash, from what that money would earn after tax elsewhere at similar risk. Use a pre-tax rate if the tax rates are 0, keep it in the same currency as the payments, and try a lower and a higher rate to see if the winner changes.</dd>
         <dt id="g-down-payment" tabindex="-1">Down payment</dt>
         <dd>Paid on signing day as a percentage of the price, and the rest is borrowed. It is not deductible: when you buy, you deduct depreciation and loan interest instead. In Mexico, non-creditable IVA on the price is also paid in cash at signing, not financed.</dd>
         <dt id="g-federal-corporate-tax" tabindex="-1">Federal corporate tax</dt>
@@ -601,6 +623,8 @@
         <dd>How many years the asset is expected to be used. It doesn't enter the cost calculation directly: in the United States, editing it updates the straight-line depreciation rate to 100 ÷ useful life; in Mexico the rate is set by law, so the life is for reference. The depreciation rate is what drives the tax savings of buying.</dd>
         <dt id="g-iva" tabindex="-1">VAT (IVA)</dt>
         <dd>Mexico's value-added tax (Impuesto al Valor Agregado), 16% under LIVA Art. 1. It applies to rent, upfront fees, loan interest, the purchase price and any buyout; on real estate, to the building only. If it is creditable it doesn't change the comparison; if not, it is counted as a cost. The implied rate is always calculated before IVA.</dd>
+        <dt id="g-wacc" tabindex="-1">WACC (weighted average cost of capital)</dt>
+        <dd>The average return a company's lenders and shareholders expect, weighted by how much each one funds, with the cost of debt normally taken after tax. It is the usual choice for the <a href="#g-discount-rate">discount rate / cost of capital</a> on this page, because it is what the company's money costs. Your CFO or finance team will usually know it.</dd>
       </dl>
     </section>
 
@@ -1056,6 +1080,8 @@ if (typeof document !== "undefined") {
     $("asOf").textContent = "Defaults as of " + DEFAULTS_AS_OF + ".";
     $("sourceList").innerHTML = c.sources.map((s) => "<li>" + s + "</li>").join("");
     $("usTax").classList.toggle("hidden", country !== "US");
+    $("guideExUS").classList.toggle("hidden", country !== "US");
+    $("guideExMX").classList.toggle("hidden", country !== "MX");
     $("mxTax").classList.toggle("hidden", country !== "MX");
     $("priceIvaNote").classList.toggle("hidden", country !== "MX");
     $("reFields").classList.toggle("hidden", !isRE);
@@ -1431,7 +1457,7 @@ if (typeof document !== "undefined") {
     "corporate-income-tax-isr": "Mexico's corporate income tax (Impuesto sobre la Renta), 30% under LISR Art. 9. It is the tax rate used for the after-tax view in Mexico.",
     "cumulative-cost-over-time": "A running total of what each option has cost so far, month by month, after tax. Unlike NPV, it is not discounted.",
     "depreciation-rate": "The share of the asset's cost you deduct for tax each year when you buy. Land is never depreciated.",
-    "discount-rate": "The yearly return your company expects on its money. It turns future payments into today's money for the NPV.",
+    "discount-rate": "The yearly return your company expects on its money. It turns future payments into today's money for the NPV. Use your company's after-tax cost of capital (WACC) if you know it.",
     "down-payment": "The share of the price you pay in cash on signing day; the loan covers the rest.",
     "federal-corporate-tax": "The US federal corporate income tax rate, 21% under IRC §11(b). It is combined with your state rate for the after-tax view.",
     "implied-rate": "The interest rate built into the lease: the rate at which the payments plus the asset's end-of-term value pay back the price. Compare it with your loan APR.",
@@ -1450,7 +1476,7 @@ if (typeof document !== "undefined") {
     "iva": "Mexico's value-added tax, 16% under LIVA Art. 1. It applies to rent, fees, loan interest, the purchase price and any buyout.",
     "implied-rate-estimate": "In Estimate mode this card shows the lease rate you entered, marked \"(entered)\": the payment is calculated from it. Because the payment is rounded to whole units, the rate it truly implies can differ by a few hundredths."
     };
-  const HELP_TITLES = {"after-tax": "After tax", "annual-appreciation": "Annual appreciation", "apr": "APR", "buy-npv-of-cost": "Buy NPV of cost", "buyout-amount": "Buyout amount", "cat": "CAT (Mexico)", "corporate-income-tax-isr": "Corporate income tax (ISR)", "cumulative-cost-over-time": "Cumulative cost over time", "depreciation-rate": "Depreciation rate", "discount-rate": "Discount rate / cost of capital", "down-payment": "Down payment", "federal-corporate-tax": "Federal corporate tax", "implied-rate": "Implied rate", "iva-creditable": "IVA is creditable", "land-value": "Land value", "lease-npv-of-cost": "Lease NPV of cost", "lease-rate": "Lease rate (annual %)", "loan-apr": "Loan APR", "npv": "NPV (net present value)", "payments-are-made": "Payments are made", "rate-factor": "Rate factor", "residual-value": "Residual value", "state-tax-rate": "State tax rate", "upfront-payment": "Upfront payment", "useful-life": "Useful life", "iva": "VAT (IVA)"};
+  const HELP_TITLES = {"after-tax": "After tax", "annual-appreciation": "Annual appreciation", "apr": "APR", "buy-npv-of-cost": "Buy NPV of cost", "buyout-amount": "Buyout amount", "cat": "CAT (Mexico)", "corporate-income-tax-isr": "Corporate income tax (ISR)", "cumulative-cost-over-time": "Cumulative cost over time", "depreciation-rate": "Depreciation rate", "discount-rate": "Discount rate / cost of capital", "down-payment": "Down payment", "federal-corporate-tax": "Federal corporate tax", "implied-rate": "Implied rate", "iva-creditable": "IVA is creditable", "land-value": "Land value", "lease-npv-of-cost": "Lease NPV of cost", "lease-rate": "Lease rate (annual %)", "loan-apr": "Loan APR", "npv": "NPV (net present value)", "payments-are-made": "Payments are made", "rate-factor": "Rate factor", "residual-value": "Residual value", "state-tax-rate": "State tax rate", "upfront-payment": "Upfront payment", "useful-life": "Useful life", "iva": "VAT (IVA)", "wacc": "WACC (weighted average cost of capital)"};
   const pop = $("helpPop");
   let popBtn = null;
   function helpText(term) {
