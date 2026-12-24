@@ -231,6 +231,35 @@
   .explain dt:first-child { margin-top: 0; }
   .explain dd { margin: 2px 0 0; color: var(--muted); }
 
+  /* ---------- "?" help buttons, popover and glossary ---------- */
+  .lrow { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .lrow > label, .lrow > .label, .lrow > h2 { margin-bottom: 0 !important; min-width: 0; }
+  .lrow-h2 { margin-bottom: 12px; }
+  .kpi .lrow { margin-bottom: 0; }
+  .help-btn {
+    position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; padding: 0; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--accent-soft); color: var(--accent);
+    font-size: 0.7rem; font-weight: 700; line-height: 1; text-transform: none; letter-spacing: 0;
+  }
+  .help-btn::before { content: ""; position: absolute; inset: -7px; }  /* 32px tap target */
+  .help-btn:hover, .help-btn[aria-expanded="true"] { background: var(--accent); color: var(--card); border-color: var(--accent); }
+  .help-btn:focus-visible { outline: 2px solid var(--buy); outline-offset: 2px; }
+  .help-pop {
+    position: fixed; z-index: 50; width: max-content; max-width: min(300px, calc(100vw - 16px));
+    background: var(--card); color: var(--text); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+    border-radius: 10px; padding: 10px 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.16);
+    font-size: 0.85rem; font-weight: 400; line-height: 1.45; text-align: left; overflow-wrap: break-word;
+  }
+  .help-pop[hidden] { display: none; }
+  .help-pop p { margin: 0 0 6px; }
+  .help-pop .help-pop-title { font-weight: 700; margin-bottom: 2px; }
+  .help-pop a { color: var(--accent); font-weight: 600; }
+  .glossary dt { scroll-margin-top: 16px; border-radius: 6px; }
+  .glossary dt:target { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .glossary dt:focus { outline: none; }
+  .glossary dd a { color: var(--accent); }
+
   footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 24px; }
 </style>
 </head>
@@ -293,11 +322,11 @@
       </div>
       <div class="row2">
         <div class="field">
-          <label for="life">Useful life</label>
+          <div class="lrow"><label for="life">Useful life</label><button type="button" class="help-btn" data-term="useful-life" aria-label="What is Useful life?" aria-expanded="false" aria-controls="helpPop">?</button></div>
           <div class="input-wrap has-post"><input type="number" id="life" min="1" step="1"><span class="unit post">years</span></div>
         </div>
         <div class="field">
-          <label for="deprRate">Depreciation rate</label>
+          <div class="lrow"><label for="deprRate">Depreciation rate</label><button type="button" class="help-btn" data-term="depreciation-rate" aria-label="What is Depreciation rate?" aria-expanded="false" aria-controls="helpPop">?</button></div>
           <div class="input-wrap has-post"><input type="number" id="deprRate" min="0" max="100" step="0.1"><span class="unit post">% / yr</span></div>
         </div>
       </div>
@@ -305,7 +334,7 @@
 
       <!-- Non-real-estate: residual value entered directly -->
       <div class="field" id="residualField">
-        <label for="residual">Expected resale value at end of lease term</label>
+        <div class="lrow"><label for="residual">Expected resale value at end of lease term</label><button type="button" class="help-btn" data-term="residual-value" aria-label="What is Expected resale value at end of lease term?" aria-expanded="false" aria-controls="helpPop">?</button></div>
         <div class="input-wrap has-pre"><span class="unit pre cur">$</span><input type="number" id="residual" min="0" step="1000"></div>
         <span class="help"><strong>Residual value</strong> is what the asset should still be worth when the term ends. If you buy, you keep this value. If you lease and return it, the lessor keeps it.</span>
       </div>
@@ -314,11 +343,11 @@
       <div id="reFields">
         <div class="row2">
           <div class="field">
-            <label for="landPct">Land value</label>
+            <div class="lrow"><label for="landPct">Land value</label><button type="button" class="help-btn" data-term="land-value" aria-label="What is Land value?" aria-expanded="false" aria-controls="helpPop">?</button></div>
             <div class="input-wrap has-post"><input type="number" id="landPct" min="0" max="100" step="1"><span class="unit post">% of price</span></div>
           </div>
           <div class="field">
-            <label for="appreciation">Annual appreciation</label>
+            <div class="lrow"><label for="appreciation">Annual appreciation</label><button type="button" class="help-btn" data-term="annual-appreciation" aria-label="What is Annual appreciation?" aria-expanded="false" aria-controls="helpPop">?</button></div>
             <div class="input-wrap has-post"><input type="number" id="appreciation" min="-20" max="50" step="0.1"><span class="unit post">% / yr</span></div>
           </div>
         </div>
@@ -337,7 +366,7 @@
         </div>
       </fieldset>
       <div class="field hidden" id="leaseRateField">
-        <label for="leaseRate">Lease rate (annual %)</label>
+        <div class="lrow"><label for="leaseRate">Lease rate (annual %)</label><button type="button" class="help-btn" data-term="lease-rate" aria-label="What is Lease rate (annual %)?" aria-expanded="false" aria-controls="helpPop">?</button></div>
         <div class="input-wrap has-post"><input type="number" id="leaseRate" min="0" step="0.1" aria-describedby="leaseRateHelp"><span class="unit post">% / yr</span></div>
         <span class="help" id="leaseRateHelp">The annual rate the lessor charges. The payment is calculated from this rate, the price, the upfront payment, the term, the payment timing and the value at the end of the term.</span>
         <span class="help hidden" id="leaseRateWarn" style="color:var(--warn-text)">At this rate the end-of-term value already covers the price, so the payment is shown as 0.</span>
@@ -353,11 +382,11 @@
         </div>
       </div>
       <div class="field">
-        <label for="leaseUpfront">Upfront payment (fees, extra rent)</label>
+        <div class="lrow"><label for="leaseUpfront">Upfront payment (fees, extra rent)</label><button type="button" class="help-btn" data-term="upfront-payment" aria-label="What is Upfront payment?" aria-expanded="false" aria-controls="helpPop">?</button></div>
         <div class="input-wrap has-pre"><span class="unit pre cur">$</span><input type="number" id="leaseUpfront" min="0" step="100"></div>
       </div>
       <div class="field">
-        <label for="leaseTiming">Payments are made</label>
+        <div class="lrow"><label for="leaseTiming">Payments are made</label><button type="button" class="help-btn" data-term="payments-are-made" aria-label="What is Payments are made?" aria-expanded="false" aria-controls="helpPop">?</button></div>
         <select id="leaseTiming">
           <option value="advance">At the start of each month (in advance)</option>
           <option value="arrears">At the end of each month (in arrears)</option>
@@ -372,7 +401,7 @@
         </select>
       </div>
       <div class="field" id="buyoutField">
-        <label for="buyoutAmt">Buyout amount</label>
+        <div class="lrow"><label for="buyoutAmt">Buyout amount</label><button type="button" class="help-btn" data-term="buyout-amount" aria-label="What is Buyout amount?" aria-expanded="false" aria-controls="helpPop">?</button></div>
         <div class="input-wrap has-pre"><span class="unit pre cur">$</span><input type="number" id="buyoutAmt" min="0" step="100"></div>
         <span class="help">e.g. $1 out, 10% purchase option, or a fixed purchase price.</span>
       </div>
@@ -389,12 +418,12 @@
       </div>
       <div id="loanFields">
         <div class="field">
-          <label for="downPct">Down payment</label>
+          <div class="lrow"><label for="downPct">Down payment</label><button type="button" class="help-btn" data-term="down-payment" aria-label="What is Down payment?" aria-expanded="false" aria-controls="helpPop">?</button></div>
           <div class="input-wrap has-post"><input type="number" id="downPct" min="0" max="100" step="1"><span class="unit post">%</span></div>
         </div>
         <div class="row2">
           <div class="field">
-            <label for="loanApr" id="loanAprLabel">Loan APR</label>
+            <div class="lrow"><label for="loanApr" id="loanAprLabel">Loan APR</label><button type="button" class="help-btn" data-term="loan-apr" aria-label="What is Loan APR?" aria-expanded="false" aria-controls="helpPop">?</button></div>
             <div class="input-wrap has-post"><input type="number" id="loanApr" min="0" step="0.1"><span class="unit post">%</span></div>
           </div>
           <div class="field">
@@ -409,7 +438,7 @@
     <section class="card">
       <h2>Assumptions</h2>
       <div class="field">
-        <label for="discRate">Discount rate / cost of capital</label>
+        <div class="lrow"><label for="discRate">Discount rate / cost of capital</label><button type="button" class="help-btn" data-term="discount-rate" aria-label="What is Discount rate / cost of capital?" aria-expanded="false" aria-controls="helpPop">?</button></div>
         <div class="input-wrap has-post"><input type="number" id="discRate" min="0" step="0.1"><span class="unit post">% / yr</span></div>
         <span class="help">The return your company expects on its money. Used to turn future payments into today's dollars.</span>
       </div>
@@ -418,11 +447,11 @@
       <div id="usTax">
         <div class="row2">
           <div class="field">
-            <label for="fedTax">Federal corporate tax</label>
+            <div class="lrow"><label for="fedTax">Federal corporate tax</label><button type="button" class="help-btn" data-term="federal-corporate-tax" aria-label="What is Federal corporate tax?" aria-expanded="false" aria-controls="helpPop">?</button></div>
             <div class="input-wrap has-post"><input type="number" id="fedTax" min="0" max="100" step="1"><span class="unit post">%</span></div>
           </div>
           <div class="field">
-            <label for="stateTax">State tax rate</label>
+            <div class="lrow"><label for="stateTax">State tax rate</label><button type="button" class="help-btn" data-term="state-tax-rate" aria-label="What is State tax rate?" aria-expanded="false" aria-controls="helpPop">?</button></div>
             <div class="input-wrap has-post"><input type="number" id="stateTax" min="0" max="100" step="0.1"><span class="unit post">%</span></div>
           </div>
         </div>
@@ -434,16 +463,16 @@
       <div id="mxTax">
         <div class="row2">
           <div class="field">
-            <label for="isrTax">Corporate income tax (ISR)</label>
+            <div class="lrow"><label for="isrTax">Corporate income tax (ISR)</label><button type="button" class="help-btn" data-term="corporate-income-tax-isr" aria-label="What is Corporate income tax (ISR)?" aria-expanded="false" aria-controls="helpPop">?</button></div>
             <div class="input-wrap has-post"><input type="number" id="isrTax" min="0" max="100" step="1"><span class="unit post">%</span></div>
           </div>
           <div class="field">
-            <label for="ivaRate">VAT (IVA)</label>
+            <div class="lrow"><label for="ivaRate">VAT (IVA)</label><button type="button" class="help-btn" data-term="iva" aria-label="What is VAT (IVA)?" aria-expanded="false" aria-controls="helpPop">?</button></div>
             <div class="input-wrap has-post"><input type="number" id="ivaRate" min="0" max="100" step="1"><span class="unit post">%</span></div>
           </div>
         </div>
         <div class="field">
-          <label class="check"><input type="checkbox" id="ivaCreditable"> IVA is creditable (recoverable)</label>
+          <div class="lrow"><label class="check"><input type="checkbox" id="ivaCreditable"> IVA is creditable (recoverable)</label><button type="button" class="help-btn" data-term="iva-creditable" aria-label="What is IVA is creditable?" aria-expanded="false" aria-controls="helpPop">?</button></div>
           <span class="help">IVA applies to rent, loan interest, the purchase price and any buyout (on real estate, to the building only; land is exempt). When it is creditable you recover it, so it does not change the comparison. When it is not, it is counted as a cost, and is deductible for ISR together with the expense it relates to.</span>
         </div>
       </div>
@@ -463,18 +492,18 @@
 
     <div class="kpis">
       <div class="kpi">
-        <div class="label" id="kpiImpliedLabel">Lease implied rate</div>
+        <div class="lrow"><div class="label" id="kpiImpliedLabel">Lease implied rate</div><button type="button" class="help-btn" data-term="implied-rate" aria-label="What is the implied rate?" aria-expanded="false" aria-controls="helpPop">?</button></div>
         <div class="value" id="kpiImplied">–</div>
         <div class="sub" id="kpiImpliedSub">&nbsp;</div>
       </div>
       <div class="kpi">
-        <div class="label" id="kpiLeaseLabel">Lease NPV of cost</div>
+        <div class="lrow"><div class="label" id="kpiLeaseLabel">Lease NPV of cost</div><button type="button" class="help-btn" data-term="lease-npv-of-cost" aria-label="What is Lease NPV of cost?" aria-expanded="false" aria-controls="helpPop">?</button></div>
         <div class="value" id="kpiLease">–</div>
         <div class="sub" id="kpiLeaseSub">&nbsp;</div>
         <div class="permo" id="kpiLeaseMo">&nbsp;</div>
       </div>
       <div class="kpi">
-        <div class="label">Buy NPV of cost</div>
+        <div class="lrow"><div class="label">Buy NPV of cost</div><button type="button" class="help-btn" data-term="buy-npv-of-cost" aria-label="What is Buy NPV of cost?" aria-expanded="false" aria-controls="helpPop">?</button></div>
         <div class="value" id="kpiBuy">–</div>
         <div class="sub" id="kpiBuySub">&nbsp;</div>
         <div class="permo" id="kpiBuyMo">&nbsp;</div>
@@ -482,7 +511,7 @@
     </div>
 
     <section class="card">
-      <h2>Cumulative cost over time</h2>
+      <div class="lrow lrow-h2"><h2>Cumulative cost over time</h2><button type="button" class="help-btn" data-term="cumulative-cost-over-time" aria-label="What is Cumulative cost over time?" aria-expanded="false" aria-controls="helpPop">?</button></div>
       <div class="legend" aria-hidden="true">
         <span><i style="background:var(--lease)"></i><span id="legLease">Lease</span></span>
         <span><i style="background:var(--buy)"></i>Buy</span>
@@ -517,17 +546,61 @@
       <p class="note">Money you pay out is shown as a positive number. Amounts in (parentheses) are money coming back to you, such as the resale value or tax savings. "Today" is the signing date. "Avg. / mo" is that year's total ÷ the months in that year (a shorter final year is divided by its actual months), so the last year's average also includes the end-of-term value.</p>
     </section>
 
-    <section class="card explain">
-      <h2>How to read this</h2>
+    <section class="card explain glossary" id="glossary" aria-labelledby="glossaryTitle">
+      <h2 id="glossaryTitle">Glossary</h2>
       <dl>
-        <dt>Residual value</dt>
-        <dd>What the asset is worth at the end of the term. Owning means you keep it, which lowers the true cost of buying. For real estate it grows with the appreciation rate.</dd>
-        <dt>NPV (net present value)</dt>
+        <dt id="g-after-tax" tabindex="-1">After tax</dt>
+        <dd>Lease payments are treated as a deductible expense. When you buy, you deduct loan interest and depreciation instead (land is never depreciated), and pay tax on any gain if the asset is worth more than its tax book value at the end. Each tax effect is counted in the same month as the payment it comes from, using the combined US rate or Mexico's ISR.</dd>
+        <dt id="g-annual-appreciation" tabindex="-1">Annual appreciation</dt>
+        <dd>The yearly change in a property's value, compounded: end value = price × (1 + appreciation)<sup>months ÷ 12</sup>. That end value is what you keep if you buy and what the landlord gets back if you rent, and it feeds the implied rate. When you own it, any gain over the tax book value is taxed. A negative number means the property loses value.</dd>
+        <dt id="g-apr" tabindex="-1">APR</dt>
+        <dd>The yearly cost of a loan, including interest and certain finance charges. US lenders must disclose it on consumer loans under the Truth in Lending Act; business loans are generally not covered, so ask the lender for it. This calculator has no separate field for loan fees, so enter a rate that already includes them. In Mexico, see <a href="#g-cat">CAT</a>.</dd>
+        <dt id="g-buy-npv-of-cost" tabindex="-1">Buy NPV of cost</dt>
+        <dd>Adds the down payment (or the full price if you pay cash), every loan payment, and any loan balance paid off at the end of the lease term, then subtracts the asset's value at the end, which comes back to you. Each amount is discounted to today at your discount rate. After tax, interest and depreciation deductions lower it and any gain on the end value adds tax. Compare it with the Lease NPV of cost: the lower one is cheaper.</dd>
+        <dt id="g-buyout-amount" tabindex="-1">Buyout amount</dt>
+        <dd>Used when "Buy it out for a set amount" is chosen. It is paid at the end of the term, and the asset you then own is counted at its expected resale value, as if sold, so a buyout below that value works in your favor; the gain over the buyout price is taxed. For the implied rate, the lessor receives the buyout instead of getting the asset back. In Mexico, non-creditable IVA is added to it.</dd>
+        <dt id="g-cat" tabindex="-1">CAT (Mexico)</dt>
+        <dd>Costo Anual Total, the closest Mexican equivalent of <a href="#g-apr">APR</a>. It combines interest, fees and other loan costs into one yearly percentage and is normally quoted without IVA. CAT is an effective annual rate (it includes compounding, per Banco de México's method), while the loan APR field is a nominal rate that the page divides by 12, so convert it first: APR = 12 × ((1 + CAT)<sup>1/12</sup> − 1); for example, a 20% CAT is about an 18.37% APR. If IVA is not creditable, the page adds IVA on the interest separately.</dd>
+        <dt id="g-corporate-income-tax-isr" tabindex="-1">Corporate income tax (ISR)</dt>
+        <dd>Mexico's corporate income tax (Impuesto sobre la Renta), 30% under LISR Art. 9. Rent, loan interest and depreciation (plus non-creditable IVA on them) reduce it, and a gain on the asset's end value increases it. Set it to 0 to ignore taxes; the LISR caps on car deductions are not modeled.</dd>
+        <dt id="g-cumulative-cost-over-time" tabindex="-1">Cumulative cost over time</dt>
+        <dd>The chart adds up each option's after-tax cash month by month (pre-tax if the tax rates are 0). Buying usually drops in the final month, when the value you keep is counted, and a dot marks any break-even where the lines cross during the term. Because it is not discounted, it can rank the options differently from the verdict, which uses NPV.</dd>
+        <dt id="g-depreciation-rate" tabindex="-1">Depreciation rate</dt>
+        <dd>The yearly percentage of the cost deducted for tax, straight-line, when you buy. The page deducts rate ÷ 12 each month on the price minus land (plus non-creditable IVA) and stops once the cost is fully deducted. US examples follow IRS recovery periods, simplified (no MACRS or bonus depreciation); in Mexico the maximum rate depends on the asset type under LISR Arts. 34–35, so confirm yours.</dd>
+        <dt id="g-discount-rate" tabindex="-1">Discount rate / cost of capital</dt>
+        <dd>Every future cash flow is divided by (1 + rate) for each year until it is paid; the page converts the annual rate to an equivalent monthly rate, (1 + rate)<sup>1/12</sup> − 1. A higher rate makes later payments count less, which favors options that push costs later, such as leasing. When you pay cash, the verdict also compares the lease's rate with this one.</dd>
+        <dt id="g-down-payment" tabindex="-1">Down payment</dt>
+        <dd>Paid on signing day as a percentage of the price, and the rest is borrowed. It is not deductible: when you buy, you deduct depreciation and loan interest instead. In Mexico, non-creditable IVA on the price is also paid in cash at signing, not financed.</dd>
+        <dt id="g-federal-corporate-tax" tabindex="-1">Federal corporate tax</dt>
+        <dd>The US federal corporate income tax rate, 21% under Internal Revenue Code §11(b). The page combines it with your state rate as federal + state × (1 − federal), because state tax is generally deductible federally. The combined rate sets the value of every deduction (lease payments, loan interest, depreciation) and the tax on any gain at the end.</dd>
+        <dt id="g-implied-rate" tabindex="-1">Implied rate</dt>
+        <dd>The interest rate hidden inside the lease. It is the rate at which the lease payments (plus the asset's value at the end) exactly pay back the price. Compare it with your loan APR: if it's lower, the lessor is financing you more cheaply than your lender. It is a yearly rate like an APR (monthly rate × 12), before IVA, and in "Estimate the payment" mode the card shows the lease rate you entered instead, marked "(entered)".</dd>
+        <dt id="g-iva-creditable" tabindex="-1">IVA is creditable</dt>
+        <dd>When on (the default), IVA is left out entirely, because you get it back. When off, it becomes a real cost: it is added to rent, fees and loan interest when paid and deducted for ISR with them, and on a purchase or buyout it is paid upfront and added to the asset's tax basis. Non-creditable IVA tends to hurt buying, which pays IVA on the whole price at signing.</dd>
+        <dt id="g-land-value" tabindex="-1">Land value</dt>
+        <dd>The share of a real estate price that is land, as a percentage. Only the building, price × (1 − land %), is depreciated; land stays on the books at cost until the property is valued at the end. In Mexico, IVA applies to the building only. It doesn't change the end value, which grows with the appreciation rate.</dd>
+        <dt id="g-lease-npv-of-cost" tabindex="-1">Lease NPV of cost</dt>
+        <dd>Adds the upfront payment, every monthly payment and, with a buyout, the buyout price less the value you keep, each discounted to today. After tax, the deductions on the payments are subtracted; in Mexico, non-creditable IVA counts as a cost. For real estate it is labeled Rent NPV of cost. Compare it with the Buy NPV of cost: the lower one is cheaper, and the verdict is based on these two numbers.</dd>
+        <dt id="g-lease-rate" tabindex="-1">Lease rate (annual %)</dt>
+        <dd>Used only in "Estimate the payment" mode, when you don't have a quote yet. The monthly payment is the one at which the lessor would earn exactly this rate, given the price (before IVA), the upfront payment, the term, the payment timing and the end value, and it is rounded to whole dollars or pesos. It starts at the example loan APR plus a small spread.</dd>
+        <dt id="g-loan-apr" tabindex="-1">Loan APR</dt>
+        <dd>Divided by 12, it gives the monthly rate in the standard amortization formula for a level monthly payment and each month's interest, which is tax-deductible. Enter the <a href="#g-apr">APR</a> in the US, or in Mexico the <a href="#g-cat">CAT</a> converted to a monthly-compounded rate, 12 × ((1 + CAT)<sup>1/12</sup> − 1); the page has no separate field for loan fees, so use a rate that already includes them. The verdict compares the lease's rate with it.</dd>
+        <dt id="g-npv" tabindex="-1">NPV (net present value)</dt>
         <dd>A dollar (or peso) paid in three years hurts less than one paid today. NPV converts every future payment into today's money using your discount rate, so the two options can be compared fairly. The option with the lower NPV of cost is cheaper.</dd>
-        <dt>Implied rate</dt>
-        <dd>The interest rate hidden inside the lease. It is the rate at which the lease payments (plus the asset's value at the end) exactly pay back the price. Compare it with your loan APR: if it's lower, the lessor is financing you more cheaply than your lender.</dd>
-        <dt>After tax</dt>
-        <dd>Lease payments are treated as a deductible expense. When you buy, you deduct loan interest and depreciation instead (land is never depreciated), and pay tax on any gain if the asset is worth more than its tax book value at the end.</dd>
+        <dt id="g-payments-are-made" tabindex="-1">Payments are made</dt>
+        <dd>In advance, the first payment is due at signing and the last one a month before the term ends, as in most leases. In arrears, each payment is due at the end of its month. The same payment made in advance costs a bit more in today's money and gives the lessor a higher implied rate; in Estimate mode it gives a slightly lower payment.</dd>
+        <dt id="g-rate-factor" tabindex="-1">Rate factor</dt>
+        <dd>The monthly payment divided by the price, a quick way to compare lease quotes with the same term and conditions. For example, $2,150 on $100,000 is a rate factor of 0.0215. On this page it appears in small print under the implied rate card. A lower factor means a cheaper lease only when the terms match.</dd>
+        <dt id="g-residual-value" tabindex="-1">Residual value (expected resale value)</dt>
+        <dd>What the asset is worth at the end of the term. Owning means you keep it, which lowers the true cost of buying. For real estate it grows with the appreciation rate. You enter it as the expected resale value at end of lease term, and it is also used to calculate the lease's implied rate when you return the asset.</dd>
+        <dt id="g-state-tax-rate" tabindex="-1">State tax rate</dt>
+        <dd>Your state's corporate income tax rate; the page has no state list, so enter your own. Because state tax is generally deductible federally, the after-tax view uses federal + state × (1 − federal): 21% federal with 6% state gives 25.74%. Leave it at 0 if your state has no corporate income tax.</dd>
+        <dt id="g-upfront-payment" tabindex="-1">Upfront payment</dt>
+        <dd>Paid at signing on top of the monthly payments; a first payment made in advance is counted separately. It is deducted like rent, and it reduces what the lessor has to recover through the payments, so it affects the implied rate. In Mexico, non-creditable IVA is added to it. Refundable security deposits are not modeled, so leave them out.</dd>
+        <dt id="g-useful-life" tabindex="-1">Useful life</dt>
+        <dd>How many years the asset is expected to be used. It doesn't enter the cost calculation directly: in the United States, editing it updates the straight-line depreciation rate to 100 ÷ useful life; in Mexico the rate is set by law, so the life is for reference. The depreciation rate is what drives the tax savings of buying.</dd>
+        <dt id="g-iva" tabindex="-1">VAT (IVA)</dt>
+        <dd>Mexico's value-added tax (Impuesto al Valor Agregado), 16% under LIVA Art. 1. It applies to rent, upfront fees, loan interest, the purchase price and any buyout; on real estate, to the building only. If it is creditable it doesn't change the comparison; if not, it is counted as a cost. The implied rate is always calculated before IVA.</dd>
       </dl>
     </section>
 
@@ -535,6 +608,7 @@
 </div>
 </form>
 
+<div class="help-pop" id="helpPop" role="dialog" aria-labelledby="helpPopTitle" hidden><p class="help-pop-title" id="helpPopTitle"></p><p id="helpPopText"></p><a id="helpPopLink" href="#glossary">See glossary</a></div>
 <footer>Built with Claude Code · For educational purposes only, not financial advice</footer>
 </div>
 
@@ -1345,6 +1419,97 @@ if (typeof document !== "undefined") {
   $("inputs").addEventListener("input", (e) => { if (e.target.id !== "country" && e.target.id !== "asset") render(); });
   $("inputs").addEventListener("change", (e) => { if (e.target.id !== "country" && e.target.id !== "asset") render(); });
   $("resetBtn").addEventListener("click", () => { $("modeQuote").checked = true; loadDefaults(); });
+
+  /* ----- "?" help buttons: one shared popover, one open at a time ----- */
+  const HELP = {
+    "after-tax": "The cost once tax savings and taxes are counted.",
+    "annual-appreciation": "How much the property's value grows each year. It sets what the property is worth at the end of the term.",
+    "apr": "The yearly cost of a loan, including interest and certain finance charges.",
+    "buy-npv-of-cost": "The total cost of buying in today's money: down payment, loan payments and any payoff, minus the value you keep, all discounted.",
+    "buyout-amount": "The price you pay at the end of the lease to keep the asset instead of returning it.",
+    "cat": "Costo Anual Total, the closest Mexican equivalent of APR.",
+    "corporate-income-tax-isr": "Mexico's corporate income tax (Impuesto sobre la Renta), 30% under LISR Art. 9. It is the tax rate used for the after-tax view in Mexico.",
+    "cumulative-cost-over-time": "A running total of what each option has cost so far, month by month, after tax. Unlike NPV, it is not discounted.",
+    "depreciation-rate": "The share of the asset's cost you deduct for tax each year when you buy. Land is never depreciated.",
+    "discount-rate": "The yearly return your company expects on its money. It turns future payments into today's money for the NPV.",
+    "down-payment": "The share of the price you pay in cash on signing day; the loan covers the rest.",
+    "federal-corporate-tax": "The US federal corporate income tax rate, 21% under IRC §11(b). It is combined with your state rate for the after-tax view.",
+    "implied-rate": "The interest rate built into the lease: the rate at which the payments plus the asset's end-of-term value pay back the price. Compare it with your loan APR.",
+    "iva-creditable": "On if your business can recover the IVA it pays by crediting it against the IVA it charges. Then IVA doesn't change the comparison.",
+    "land-value": "The part of a property's price that is land. Land is not depreciated, and in Mexico it carries no IVA.",
+    "lease-npv-of-cost": "The total cost of leasing in today's money: the upfront payment, every monthly payment and any buyout, discounted at your discount rate.",
+    "lease-rate": "Used in Estimate mode: the yearly rate you assume the lessor charges. The page calculates the monthly payment from it.",
+    "loan-apr": "The yearly rate on the loan you'd use to buy. The page uses it to work out the monthly loan payment and the interest.",
+    "npv": "Money paid later is worth less than money paid today. NPV adds up every payment in today's money.",
+    "payments-are-made": "Whether each monthly payment is due at the start (in advance) or end (in arrears) of the month.",
+    "rate-factor": "The monthly payment divided by the price.",
+    "residual-value": "What the asset should be worth when the lease ends. If you buy, you keep that value; if you lease and return it, the lessor does.",
+    "state-tax-rate": "Your state's corporate income tax rate, which you enter (it starts at 0%). State tax is generally deductible for federal purposes.",
+    "upfront-payment": "Money paid to the lessor on signing day, such as fees or extra rent, on top of the monthly payments.",
+    "useful-life": "How many years the asset is expected to stay in service. In the US, changing it sets the depreciation rate.",
+    "iva": "Mexico's value-added tax, 16% under LIVA Art. 1. It applies to rent, fees, loan interest, the purchase price and any buyout.",
+    "implied-rate-estimate": "In Estimate mode this card shows the lease rate you entered, marked \"(entered)\": the payment is calculated from it. Because the payment is rounded to whole units, the rate it truly implies can differ by a few hundredths."
+    };
+  const HELP_TITLES = {"after-tax": "After tax", "annual-appreciation": "Annual appreciation", "apr": "APR", "buy-npv-of-cost": "Buy NPV of cost", "buyout-amount": "Buyout amount", "cat": "CAT (Mexico)", "corporate-income-tax-isr": "Corporate income tax (ISR)", "cumulative-cost-over-time": "Cumulative cost over time", "depreciation-rate": "Depreciation rate", "discount-rate": "Discount rate / cost of capital", "down-payment": "Down payment", "federal-corporate-tax": "Federal corporate tax", "implied-rate": "Implied rate", "iva-creditable": "IVA is creditable", "land-value": "Land value", "lease-npv-of-cost": "Lease NPV of cost", "lease-rate": "Lease rate (annual %)", "loan-apr": "Loan APR", "npv": "NPV (net present value)", "payments-are-made": "Payments are made", "rate-factor": "Rate factor", "residual-value": "Residual value", "state-tax-rate": "State tax rate", "upfront-payment": "Upfront payment", "useful-life": "Useful life", "iva": "VAT (IVA)"};
+  const pop = $("helpPop");
+  let popBtn = null;
+  function helpText(term) {
+    // In estimate mode the KPI shows the entered rate, not an implied one
+    if (term === "implied-rate" && $("kpiImpliedLabel").textContent.indexOf("(entered)") >= 0) return HELP["implied-rate-estimate"];
+    return HELP[term];
+  }
+  function placePop() {
+    if (!popBtn) return;
+    const m = 8, b = popBtn.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    pop.style.left = "0px"; pop.style.top = "0px";
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    const left = Math.max(m, Math.min(b.left - 12, vw - w - m));
+    let top = b.bottom + 8;
+    if (top + h > vh - m && b.top - h - 8 >= m) top = b.top - h - 8;   // flip above if no room below
+    pop.style.left = left + "px"; pop.style.top = top + "px";
+  }
+  function closeHelp(returnFocus) {
+    if (!popBtn) return;
+    const b = popBtn;
+    b.setAttribute("aria-expanded", "false");
+    pop.hidden = true; popBtn = null;
+    if (returnFocus) b.focus();
+  }
+  function openHelp(b) {
+    if (popBtn) closeHelp(false);
+    const term = b.dataset.term;
+    $("helpPopTitle").textContent = HELP_TITLES[term];
+    $("helpPopText").textContent = helpText(term);
+    $("helpPopLink").href = "#g-" + term;
+    b.after(pop);                      // right after the button, so Tab reaches the link next
+    pop.hidden = false; popBtn = b;
+    b.setAttribute("aria-expanded", "true");
+    placePop();
+  }
+  document.querySelectorAll(".help-btn").forEach((b) => {
+    b.addEventListener("click", (e) => { e.preventDefault(); if (popBtn === b) closeHelp(false); else openHelp(b); });
+  });
+  document.addEventListener("click", (e) => {
+    if (popBtn && !pop.contains(e.target) && !e.target.closest(".help-btn")) closeHelp(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && popBtn) { e.preventDefault(); closeHelp(true); }
+  });
+  $("helpPopLink").addEventListener("click", () => {
+    const id = $("helpPopLink").getAttribute("href").slice(1);
+    closeHelp(false);
+    setTimeout(() => { const t = document.getElementById(id); if (t) t.focus({ preventScroll: true }); }, 0);
+  });
+  window.addEventListener("scroll", placePop, { passive: true });
+  window.addEventListener("resize", placePop);
+  function refreshHelp() {             // inputs changed: hide if its field was hidden, else update text
+    if (!popBtn) return;
+    if (popBtn.offsetParent === null) { closeHelp(false); return; }
+    $("helpPopText").textContent = helpText(popBtn.dataset.term);
+    placePop();
+  }
+  $("inputs").addEventListener("input", refreshHelp);
+  $("inputs").addEventListener("change", refreshHelp);
   loadDefaults();
 }
 </script>

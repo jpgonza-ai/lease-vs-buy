@@ -27,6 +27,7 @@ It is a single `index.html` file: plain HTML, CSS and JavaScript, with no framew
    - **Option B, Buy:** down payment %, loan APR and term for the typical financing (equipment loan, auto loan, technology loan or mortgage), or pay cash.
    - **Assumptions:** discount rate (cost of capital) and the country's tax settings.
 4. Results update instantly. **Reset to example values** reloads the defaults for the current country and asset and returns the lease to **I have a quote**. Changing the country or asset type loads new example values but keeps the lease mode you chose.
+5. Not sure what a term means? Tap the small **?** next to it for a one- or two-sentence definition, or scroll to the **Glossary** at the bottom of the results, which explains every concept on the page in alphabetical order.
 
 ## What it calculates
 
